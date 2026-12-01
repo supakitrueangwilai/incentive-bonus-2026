@@ -2,7 +2,14 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F4E78" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bonus 2026" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>โปรแกรมคำนวณ Bonus &amp; Incentive 2026 (Amata)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,37 +26,61 @@
   <div class="app-shell">
     <!-- Header -->
     <header class="app-header">
-      <div class="header-title">
-        <h1>โปรแกรมคำนวณ Bonus &amp; Incentive 2026 (Amata)</h1>
-        <p class="header-subtitle">
-          สูตร Incentive: (ค่า Incentive - GRAD Incentive) × ฐานเงินเดือน | โบนัสประจำปี: GRAD Bonus × ฐานเงินเดือน + เงินเพิ่มตำแหน่ง
-        </p>
-      </div>
-      <div class="header-actions">
-        <button type="button" id="btn-example-1" class="btn btn-green">ตัวอย่าง 1 (เกรด A)</button>
-        <button type="button" id="btn-example-2" class="btn btn-amber">ตัวอย่าง 2 (เกรด B)</button>
-        <button type="button" id="btn-reset-form" class="btn btn-slate">ล้างค่า</button>
+      <div class="header-top-row">
+        <div class="header-title">
+          <h1>Bonus &amp; Incentive 2026 <span class="title-tag">Amata</span></h1>
+          <p class="header-subtitle">
+            สูตร Incentive: (ค่า Incentive - GRAD Incentive) × เงินเดือน | โบนัส: GRAD Bonus × เงินเดือน + เงินเพิ่ม
+          </p>
+        </div>
         <label class="theme-toggle" title="สลับโหมดสว่าง / โหมดมืด">
           <input type="checkbox" id="theme-switch" />
           <span class="toggle-track"></span>
           <span class="toggle-label">โหมดมืด</span>
         </label>
       </div>
+      <div class="header-actions">
+        <button type="button" id="btn-example-1" class="btn btn-green">ตัวอย่าง 1 (A)</button>
+        <button type="button" id="btn-example-2" class="btn btn-amber">ตัวอย่าง 2 (B)</button>
+        <button type="button" id="btn-reset-form" class="btn btn-slate">ล้างค่า</button>
+      </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- Mobile Sticky Live Summary Banner (visible on mobile in Calculator tab) -->
+    <div id="mobile-sticky-summary" class="mobile-sticky-summary" aria-live="polite">
+      <div class="sticky-item">
+        <span class="sticky-label">Incentive รวม</span>
+        <strong id="mobile-lbl-inc" class="sticky-val sticky-red">0 ฿</strong>
+      </div>
+      <div class="sticky-divider"></div>
+      <div class="sticky-item">
+        <span class="sticky-label">รวมรับทั้งหมด</span>
+        <strong id="mobile-lbl-grand" class="sticky-val sticky-green">0 ฿</strong>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (Top bar on Desktop, Fixed Bottom Nav on Mobile) -->
     <nav class="tab-bar" role="tablist">
       <button type="button" class="tab-btn active" data-tab="calc" role="tab" aria-selected="true">
-        คำนวณโบนัส &amp; Incentive
+        <span class="tab-icon" aria-hidden="true">🧮</span>
+        <span class="tab-label-full">คำนวณโบนัส &amp; Incentive</span>
+        <span class="tab-label-short">คำนวณ</span>
       </button>
       <button type="button" class="tab-btn" data-tab="list" role="tab" aria-selected="false">
-        รายชื่อพนักงาน <span id="badge-emp-count" class="badge">0</span>
+        <span class="tab-icon" aria-hidden="true">👥</span>
+        <span class="tab-label-full">รายชื่อพนักงาน</span>
+        <span class="tab-label-short">รายชื่อ</span>
+        <span id="badge-emp-count" class="badge">0</span>
       </button>
       <button type="button" class="tab-btn" data-tab="kpi" role="tab" aria-selected="false">
-        ข้อมูล KPI &amp; ตารางเกรด 2026
+        <span class="tab-icon" aria-hidden="true">📊</span>
+        <span class="tab-label-full">ข้อมูล KPI &amp; ตารางเกรด 2026</span>
+        <span class="tab-label-short">KPI</span>
       </button>
       <button type="button" class="tab-btn" data-tab="presets" role="tab" aria-selected="false">
-        ตั้งค่าเกรดมาตรฐาน
+        <span class="tab-icon" aria-hidden="true">⚙️</span>
+        <span class="tab-label-full">ตั้งค่าเกรดมาตรฐาน</span>
+        <span class="tab-label-short">ตั้งค่า</span>
       </button>
     </nav>
 
@@ -66,7 +97,7 @@
               <div class="form-grid-4">
                 <div class="form-group span-2">
                   <label for="inp-name">ชื่อ-นามสกุล</label>
-                  <input type="text" id="inp-name" placeholder="ระบุชื่อพนักงาน" />
+                  <input type="text" id="inp-name" placeholder="ระบุชื่อพนักงาน" autocomplete="name" />
                 </div>
                 <div class="form-group">
                   <label for="inp-dept">แผนก (ไม่บังคับ)</label>
@@ -81,7 +112,7 @@
               <div class="form-grid-4">
                 <div class="form-group">
                   <label for="inp-salary" class="label-bold">ฐานเงินเดือน (บาท)</label>
-                  <input type="number" id="inp-salary" step="any" min="0" class="input-bold" />
+                  <input type="number" inputmode="decimal" id="inp-salary" step="any" min="0" class="input-bold" />
                 </div>
                 <div class="form-group">
                   <label for="sel-grade" class="label-bold">เกรดประเมิน (A-F)</label>
@@ -90,20 +121,21 @@
                 <div class="form-group">
                   <label>GRAD Bonus / Incentive</label>
                   <div class="dual-input">
-                    <input type="number" id="inp-bonus-mult" step="any" class="input-center input-bold" title="GRAD Bonus" />
-                    <input type="number" id="inp-inc-mult" step="any" class="input-center input-bold" title="GRAD Incentive" />
+                    <input type="number" inputmode="decimal" id="inp-bonus-mult" step="any" class="input-center input-bold" title="GRAD Bonus" />
+                    <input type="number" inputmode="decimal" id="inp-inc-mult" step="any" class="input-center input-bold" title="GRAD Incentive" />
                   </div>
                 </div>
                 <div class="form-group">
                   <label for="inp-allowance">เงินเพิ่มตำแหน่ง (บาท)</label>
-                  <input type="number" id="inp-allowance" step="any" class="input-right input-bold" />
+                  <input type="number" inputmode="decimal" id="inp-allowance" step="any" class="input-right input-bold" />
                 </div>
               </div>
             </div>
 
             <!-- 6-Category Rates Card -->
             <div class="card">
-              <h2 class="card-title">คำนวณค่า Incentive 6 หมวด: (ค่า Incentive - GRAD Incentive) × ฐานเงินเดือน</h2>
+              <h2 class="card-title">คำนวณค่า Incentive 6 หมวด</h2>
+              <p class="card-subtitle">(ค่า Incentive - GRAD Incentive) × ฐานเงินเดือน</p>
               <div class="table-wrap">
                 <table class="rates-table">
                   <thead>
@@ -167,16 +199,18 @@
           <div class="list-toolbar">
             <h2 class="card-title" style="margin: 0;">รายชื่อพนักงานที่บันทึกไว้</h2>
             <div class="toolbar-buttons">
-              <button type="button" id="btn-edit-emp" class="btn btn-blue">โหลดกลับมาแก้ไข</button>
-              <button type="button" id="btn-delete-emp" class="btn btn-red">ลบรายการที่เลือก</button>
-              <button type="button" id="btn-export-csv" class="btn btn-sky">ส่งออก CSV (.csv)</button>
-              <button type="button" id="btn-export-xlsx" class="btn btn-green">ส่งออก Excel (.xlsx)</button>
+              <button type="button" id="btn-edit-emp" class="btn btn-blue desktop-only-btn">โหลดกลับมาแก้ไข</button>
+              <button type="button" id="btn-delete-emp" class="btn btn-red desktop-only-btn">ลบรายการที่เลือก</button>
+              <button type="button" id="btn-export-csv" class="btn btn-sky">ส่งออก CSV</button>
+              <button type="button" id="btn-export-xlsx" class="btn btn-green">ส่งออก Excel</button>
             </div>
           </div>
 
-          <p class="hint-text">คลิกที่แถวเพื่อเลือก หรือดับเบิลคลิกเพื่อโหลดกลับมาแก้ไข (ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ)</p>
+          <p class="hint-text desktop-hint">คลิกที่แถวเพื่อเลือก หรือดับเบิลคลิกเพื่อโหลดกลับมาแก้ไข (ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์ของคุณ)</p>
+          <p class="hint-text mobile-hint">ข้อมูลบันทึกอัตโนมัติในเครื่องของคุณ สามารถกดแก้ไข ลบ หรือส่งออก Excel/CSV ได้ทันที</p>
 
-          <div class="table-wrap emp-table-wrap">
+          <!-- Desktop Table -->
+          <div class="table-wrap emp-table-wrap desktop-emp-view">
             <table class="data-table emp-table">
               <thead>
                 <tr>
@@ -201,6 +235,9 @@
             </table>
           </div>
 
+          <!-- Mobile Card List -->
+          <div id="emp-cards-mobile" class="mobile-emp-view"></div>
+
           <div class="list-footer">
             <span id="lbl-list-summary">จำนวนพนักงาน: 0 คน | รวม Incentive Bonus: 0.00 บาท | รวมรับทั้งหมด: 0.00 บาท</span>
           </div>
@@ -211,7 +248,7 @@
       <section id="tab-kpi" class="tab-panel">
         <div class="kpi-stack">
           <div class="card">
-            <h2 class="card-title">น้ำหนักตัวชี้วัด Incentives (2023 - 2026) และค่าเฉลี่ยปี 2026</h2>
+            <h2 class="card-title">น้ำหนักตัวชี้วัด Incentives (2023 - 2026)</h2>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -230,7 +267,7 @@
           </div>
 
           <div class="card">
-            <h2 class="card-title">เปรียบเทียบผลงาน Amata: Y2025 (Oct.24 - Sep.25) vs Y2026 (Oct.25 - Sep.26)</h2>
+            <h2 class="card-title">เปรียบเทียบผลงาน Amata: Y2025 vs Y2026</h2>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -247,7 +284,7 @@
           </div>
 
           <div class="card">
-            <h2 class="card-title">ตารางเปรียบเทียบ GRAD Bonus, เงินเพิ่มตามตำแหน่ง และ GRAD Incentive</h2>
+            <h2 class="card-title">ตารางเปรียบเทียบ GRAD Bonus, เงินเพิ่ม และ GRAD Incentive</h2>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -271,7 +308,7 @@
       <!-- TAB 4: PRESETS -->
       <section id="tab-presets" class="tab-panel">
         <div class="card preset-card">
-          <h2 class="card-title">ตั้งค่าเกรดมาตรฐาน (GRAD Bonus / GRAD Incentive / เงินเพิ่ม / ค่า 6 หมวด)</h2>
+          <h2 class="card-title">ตั้งค่าเกรดมาตรฐาน</h2>
 
           <div class="preset-top">
             <div class="preset-select-group">
@@ -284,19 +321,19 @@
           <div class="preset-grid">
             <div class="form-group">
               <label for="preset-bonus">GRAD Bonus (เท่า):</label>
-              <input type="number" id="preset-bonus" step="any" class="input-center input-bold" />
+              <input type="number" inputmode="decimal" id="preset-bonus" step="any" class="input-center input-bold" />
             </div>
             <div class="form-group">
               <label for="preset-inc">GRAD Incentive (เท่า):</label>
-              <input type="number" id="preset-inc" step="any" class="input-center input-bold" />
+              <input type="number" inputmode="decimal" id="preset-inc" step="any" class="input-center input-bold" />
             </div>
             <div class="form-group">
               <label for="preset-worker">Workers เงินเพิ่ม (บาท):</label>
-              <input type="number" id="preset-worker" step="any" class="input-center" />
+              <input type="number" inputmode="decimal" id="preset-worker" step="any" class="input-center" />
             </div>
             <div class="form-group">
               <label for="preset-lvl2">Level 2 Up เงินเพิ่ม (บาท):</label>
-              <input type="number" id="preset-lvl2" step="any" class="input-center" />
+              <input type="number" inputmode="decimal" id="preset-lvl2" step="any" class="input-center" />
             </div>
           </div>
 
@@ -305,7 +342,7 @@
           <div class="preset-actions">
             <button type="button" id="btn-save-preset" class="btn btn-blue btn-lg">บันทึกค่าเกรดนี้</button>
             <button type="button" id="btn-reset-presets" class="btn btn-slate btn-lg">
-              คืนค่าเริ่มต้น (ตามรูป Excel ทั้ง 4 ไฟล์)
+              คืนค่าเริ่มต้น (ตาม Excel)
             </button>
           </div>
         </div>

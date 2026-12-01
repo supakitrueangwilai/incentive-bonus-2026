@@ -1,5 +1,6 @@
 /**
  * Web Application UI Controller for Incentive Bonus 2026 (Amata).
+ * Supports both Desktop and Mobile-first layouts.
  */
 
 (() => {
@@ -16,7 +17,6 @@
   let selectedEmployeeIndex = null;
   let toastTimer = null;
 
-  // DOM helpers
   const $ = (id) => document.getElementById(id);
 
   function deepClone(obj) {
@@ -123,6 +123,11 @@
     document.querySelectorAll(".tab-panel").forEach((p) => {
       p.classList.toggle("active", p.id === `tab-${tabKey}`);
     });
+    const stickyBar = $("mobile-sticky-summary");
+    if (stickyBar) {
+      stickyBar.classList.toggle("hidden-tab", tabKey !== "calc");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function buildPositionMenu() {
@@ -174,7 +179,7 @@
       tr.innerHTML = `
         <td class="font-bold">${CATEGORY_LABELS[cat]}</td>
         <td class="text-center">
-          <input type="number" step="0.001" id="rate-${cat}" class="rate-input" value="0.000" />
+          <input type="number" inputmode="decimal" step="0.001" id="rate-${cat}" class="rate-input" value="0.000" aria-label="ค่า Incentive ${cat}" />
         </td>
         <td class="formula-cell" id="formula-${cat}"></td>
         <td class="amount-cell" id="amount-${cat}">0.00</td>
@@ -242,7 +247,7 @@
       (cat) => `
       <div class="form-group">
         <label for="preset-rate-${cat}">ค่า Incentive ${cat}:</label>
-        <input type="number" step="0.001" id="preset-rate-${cat}" class="input-center" />
+        <input type="number" inputmode="decimal" step="0.001" id="preset-rate-${cat}" class="input-center" />
       </div>`
     ).join("");
   }
@@ -371,6 +376,12 @@
     $("lbl-allowance-title").textContent = `เงินเพิ่ม (${result.position_level}):`;
     $("lbl-allowance-val").textContent = `${formatNum(result.position_allowance, 2)} บาท`;
     $("lbl-grand-total").textContent = `${formatNum(result.grand_total, 2)} บาท`;
+
+    // Sync mobile sticky summary bar
+    const mobileInc = $("mobile-lbl-inc");
+    const mobileGrand = $("mobile-lbl-grand");
+    if (mobileInc) mobileInc.textContent = `${formatNum(result.incentive_total, 2)} ฿`;
+    if (mobileGrand) mobileGrand.textContent = `${formatNum(result.grand_total, 2)} ฿`;
   }
 
   function saveToEmployeeList() {
@@ -440,10 +451,12 @@
   // ------------------------------------------------------------------ Employee List
   function refreshEmployeeTable() {
     const tbody = $("emp-tbody");
+    const mobileCards = $("emp-cards-mobile");
     $("badge-emp-count").textContent = String(employees.length);
 
     if (employees.length === 0) {
       tbody.innerHTML = `<tr><td colspan="15" class="empty-row">ยังไม่มีรายชื่อพนักงานที่บันทึกไว้</td></tr>`;
+      mobileCards.innerHTML = `<div class="empty-row">ยังไม่มีรายชื่อพนักงานที่บันทึกไว้</div>`;
       $("lbl-list-summary").textContent =
         "จำนวนพนักงาน: 0 คน  |  รวม Incentive Bonus: 0.00 บาท  |  รวมรับทั้งหมด: 0.00 บาท";
       selectedEmployeeIndex = null;
@@ -454,6 +467,8 @@
     let totalGrand = 0;
 
     tbody.innerHTML = "";
+    mobileCards.innerHTML = "";
+
     employees.forEach((rec, idx) => {
       const amounts = rec.amounts || {};
       const inc = Number(rec.incentive_total || 0);
@@ -463,6 +478,7 @@
       totalInc += inc;
       totalGrand += grand;
 
+      // Desktop row
       const tr = document.createElement("tr");
       if (idx === selectedEmployeeIndex) tr.classList.add("selected");
       tr.innerHTML = `
@@ -487,23 +503,63 @@
         tbody.querySelectorAll("tr").forEach((r, i) => r.classList.toggle("selected", i === idx));
       });
       tr.addEventListener("dblclick", () => {
-        selectedEmployeeIndex = idx;
-        loadSelectedEmployee();
+        loadEmployeeByIndex(idx);
       });
       tbody.appendChild(tr);
+
+      // Mobile card
+      const card = document.createElement("div");
+      card.className = "emp-card";
+      const deptText = rec.department ? ` • ${escapeHtml(rec.department)}` : "";
+      card.innerHTML = `
+        <div class="emp-card-top">
+          <div>
+            <div class="emp-card-name">${idx + 1}. ${escapeHtml(rec.employee_name || "")}</div>
+            <div class="emp-card-meta">${escapeHtml(rec.position_level || "Workers")}${deptText} • เงินเดือน ${formatNum(rec.salary || 0, 0)} ฿</div>
+          </div>
+          <span class="emp-grade-pill">เกรด ${escapeHtml(rec.grade || "-")}</span>
+        </div>
+        <div class="emp-card-stats">
+          <div>
+            <span class="emp-stat-label">โบนัส+เงินเพิ่ม</span>
+            <span class="emp-stat-val">${formatNum(baseB + allow, 0)}</span>
+          </div>
+          <div>
+            <span class="emp-stat-label">Incentive รวม</span>
+            <span class="emp-stat-val cell-red">${formatNum(inc, 2)}</span>
+          </div>
+          <div>
+            <span class="emp-stat-label">รวมรับทั้งหมด</span>
+            <span class="emp-stat-val" style="color: var(--accent-green);">${formatNum(grand, 2)}</span>
+          </div>
+        </div>
+        <div class="emp-card-cats">
+          <span>PD: <b>${formatNum(amounts.PD || 0, 0)}</b></span>
+          <span>QC: <b>${formatNum(amounts.QC || 0, 0)}</b></span>
+          <span>FC: <b>${formatNum(amounts.FC || 0, 0)}</b></span>
+          <span>DL: <b>${formatNum(amounts.DL || 0, 0)}</b></span>
+          <span>Turn: <b>${formatNum(amounts.Turnover || 0, 0)}</b></span>
+          <span>Disc: <b>${formatNum(amounts.Discount || 0, 0)}</b></span>
+        </div>
+        <div class="emp-card-actions">
+          <button type="button" class="btn btn-blue btn-sm btn-card-edit">แก้ไข</button>
+          <button type="button" class="btn btn-red btn-sm btn-card-del">ลบ</button>
+        </div>
+      `;
+      card.querySelector(".btn-card-edit").addEventListener("click", () => loadEmployeeByIndex(idx));
+      card.querySelector(".btn-card-del").addEventListener("click", () => deleteEmployeeByIndex(idx));
+      mobileCards.appendChild(card);
     });
 
     $("lbl-list-summary").textContent =
       `จำนวนพนักงาน: ${employees.length} คน  |  รวม Incentive Bonus: ${formatNum(totalInc, 2)} บาท  |  รวมรับทั้งหมด: ${formatNum(totalGrand, 2)} บาท`;
   }
 
-  function loadSelectedEmployee() {
-    if (selectedEmployeeIndex === null || !employees[selectedEmployeeIndex]) {
-      alert("กรุณาเลือกรายชื่อพนักงานที่ต้องการแก้ไข");
-      return;
-    }
-    const rec = employees[selectedEmployeeIndex];
-    editingIndex = selectedEmployeeIndex;
+  function loadEmployeeByIndex(idx) {
+    if (idx === null || !employees[idx]) return;
+    selectedEmployeeIndex = idx;
+    const rec = employees[idx];
+    editingIndex = idx;
     $("btn-save-emp").textContent = "บันทึกการแก้ไข";
 
     $("inp-name").value = rec.employee_name || "";
@@ -528,19 +584,36 @@
     recalculate();
   }
 
+  function loadSelectedEmployee() {
+    if (selectedEmployeeIndex === null || !employees[selectedEmployeeIndex]) {
+      alert("กรุณาเลือกรายชื่อพนักงานที่ต้องการแก้ไข");
+      return;
+    }
+    loadEmployeeByIndex(selectedEmployeeIndex);
+  }
+
+  function deleteEmployeeByIndex(idx) {
+    if (idx === null || !employees[idx]) return;
+    const name = employees[idx].employee_name || "รายการนี้";
+    if (!confirm(`ต้องการลบข้อมูลของ "${name}" หรือไม่?`)) return;
+
+    employees.splice(idx, 1);
+    if (selectedEmployeeIndex === idx) selectedEmployeeIndex = null;
+    if (editingIndex === idx) {
+      editingIndex = null;
+      $("btn-save-emp").textContent = "บันทึกลงรายชื่อ";
+    }
+    saveEmployees();
+    refreshEmployeeTable();
+    showToast("ลบรายการเรียบร้อยแล้ว");
+  }
+
   function deleteSelectedEmployee() {
     if (selectedEmployeeIndex === null || !employees[selectedEmployeeIndex]) {
       alert("กรุณาเลือกรายชื่อพนักงานที่ต้องการลบ");
       return;
     }
-    const name = employees[selectedEmployeeIndex].employee_name || "รายการนี้";
-    if (!confirm(`ต้องการลบข้อมูลของ "${name}" หรือไม่?`)) return;
-
-    employees.splice(selectedEmployeeIndex, 1);
-    selectedEmployeeIndex = null;
-    saveEmployees();
-    refreshEmployeeTable();
-    showToast("ลบรายการเรียบร้อยแล้ว");
+    deleteEmployeeByIndex(selectedEmployeeIndex);
   }
 
   // ------------------------------------------------------------------ Exports
